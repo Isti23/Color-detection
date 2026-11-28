@@ -6,11 +6,11 @@ import numpy as np
 import streamlit as st
 import av
 import cv2
-from PIL import Image
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
 
 from utils.info import muat_metadata
 from utils.prediction import predict_color
+from utils.preprocessing import load_image_rgb_safe
 from utils.roi import kotak_tengah, area_objek_otomatis
 
 st.set_page_config(
@@ -546,23 +546,28 @@ def tampilkan_hasil(res):
 # ---------------------------------------------------------------------------
 # Kamera real-time
 # ---------------------------------------------------------------------------
-def _gambar_sudut(img, x1, y1, x2, y2, n=30):
+def _gambar_sudut(img, x1, y1, x2, y2, skala=1.0):
     """Empat sudut penanda area analisis (putih dengan bayangan gelap)."""
+    n = max(18, int(28 * skala))
+    t_luar = max(4, int(5 * skala))
+    t_dalam = max(2, int(2.5 * skala))
     for cx, cy, dx, dy in ((x1, y1, 1, 1), (x2, y1, -1, 1), (x1, y2, 1, -1), (x2, y2, -1, -1)):
-        for warna, tebal in (((0, 0, 0), 6), ((255, 255, 255), 3)):
+        for warna, tebal in (((0, 0, 0), t_luar), ((255, 255, 255), t_dalam)):
             cv2.line(img, (cx, cy), (cx + dx * n, cy), warna, tebal)
             cv2.line(img, (cx, cy), (cx, cy + dy * n), warna, tebal)
 
 
-def _gambar_label(img, teks, x, y, bgr, fg_bgr):
+def _gambar_label(img, teks, x, y, bgr, fg_bgr, skala=1.0):
     """Label berlatar warna terdeteksi. (x, y) = pojok kiri atas label."""
     font = cv2.FONT_HERSHEY_SIMPLEX
-    (tw, th), _ = cv2.getTextSize(teks, font, 0.8, 2)
-    pad = 10
+    font_scale = max(0.65, 0.78 * skala)
+    tebal_teks = max(2, int(round(2 * skala)))
+    (tw, th), _ = cv2.getTextSize(teks, font, font_scale, tebal_teks)
+    pad = max(8, int(10 * skala))
     x2, y2 = x + tw + 2 * pad, y + th + 2 * pad
     cv2.rectangle(img, (x, y), (x2, y2), bgr, -1)
-    cv2.rectangle(img, (x, y), (x2, y2), (255, 255, 255), 2)
-    cv2.putText(img, teks, (x + pad, y + pad + th), font, 0.8, fg_bgr, 2, cv2.LINE_AA)
+    cv2.rectangle(img, (x, y), (x2, y2), (255, 255, 255), max(2, int(2 * skala)))
+    cv2.putText(img, teks, (x + pad, y + pad + th), font, font_scale, fg_bgr, tebal_teks, cv2.LINE_AA)
     return y2
 
 
@@ -570,8 +575,9 @@ class ColorProcessor(VideoProcessorBase):
     def __init__(self):
         self.last_time = 0.0
         self.result = None
-        self.interval = 0.3  # detik, ~3 prediksi per detik
+        self.interval = 0.25  # detik, ~4 prediksi per detik
         self.riwayat = deque(maxlen=5)  # 5 prediksi terakhir
+        self.mirror = False
 
     def _stabilkan(self, hasil):
         """Voting label terbanyak dari beberapa prediksi terakhir."""
@@ -584,7 +590,11 @@ class ColorProcessor(VideoProcessorBase):
 
     def recv(self, frame):
         img_bgr = frame.to_ndarray(format="bgr24")
+        if self.mirror:
+            img_bgr = cv2.flip(img_bgr, 1)
+
         h, w = img_bgr.shape[:2]
+        skala = w / 640.0
         x1, y1, x2, y2 = kotak_tengah(w, h)
 
         now = time.time()
@@ -592,22 +602,23 @@ class ColorProcessor(VideoProcessorBase):
             self.last_time = now
             area = img_bgr[y1:y2, x1:x2]
             area_rgb = cv2.cvtColor(area, cv2.COLOR_BGR2RGB)
-            area_rgb = cv2.resize(area_rgb, (160, 120))
+            area_rgb = cv2.resize(area_rgb, (160, 120), interpolation=cv2.INTER_AREA)
             self.result = self._stabilkan(predict_color(area_rgb))
 
-        # redupkan area di luar kotak supaya fokus ke objek
-        out = cv2.convertScaleAbs(img_bgr, alpha=0.45)
+        # Redupkan ringan area di luar kotak (alpha=0.68 agar tetap jernih & tidak suram)
+        out = cv2.convertScaleAbs(img_bgr, alpha=0.68)
         out[y1:y2, x1:x2] = img_bgr[y1:y2, x1:x2]
-        _gambar_sudut(out, x1, y1, x2, y2)
+        _gambar_sudut(out, x1, y1, x2, y2, skala=skala)
 
+        jarak = max(12, int(14 * skala))
         if self.result:
             r, g, b = self.result["rgb"]
             teks = f"{self.result['label']}  {self.result['confidence']:.0%}"
             fg = (20, 20, 20) if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else (255, 255, 255)
-            ly = y2 + 14 if y2 + 70 < h else y1 + 14
-            _gambar_label(out, teks, x1, ly, (b, g, r), fg)
+            ly = y2 + jarak if y2 + int(70 * skala) < h else y1 + jarak
+            _gambar_label(out, teks, x1, ly, (b, g, r), fg, skala=skala)
         else:
-            _gambar_label(out, "Arahkan objek ke kotak", x1, y2 + 14, (255, 255, 255), (20, 20, 20))
+            _gambar_label(out, "Arahkan objek ke kotak", x1, y2 + jarak, (255, 255, 255), (20, 20, 20), skala=skala)
 
         return av.VideoFrame.from_ndarray(out, format="bgr24")
 
@@ -740,12 +751,11 @@ mode = st.session_state.mode
 if mode == "upload" and file is not None:
     st.markdown('<div class="kerja-judul"><b>Hasil gambar</b></div>', unsafe_allow_html=True)
     try:
-        img = Image.open(file).convert("RGB")
+        arr = load_image_rgb_safe(file)
     except Exception:
         st.error("File rusak atau tidak bisa dibaca. Coba unggah ulang atau pakai file lain.")
         st.stop()
 
-    arr = np.array(img)
     with st.spinner("Menganalisis objek..."):
         piksel, mask = area_objek_otomatis(arr)
         hasil = predict_color(piksel)
@@ -770,13 +780,24 @@ elif mode == "kamera":
     kamera_col, tips_col = st.columns([1.7, 1], gap="large")
     with kamera_col:
         auto = st.session_state.pop("auto_start", False)
-        webrtc_streamer(
+        mirror_kamera = st.toggle("Mirror kamera (tampilan cermin)", value=False)
+        ctx = webrtc_streamer(
             key="color-detector",
             video_processor_factory=ColorProcessor,
-            media_stream_constraints={"video": {"width": 640, "height": 480}, "audio": False},
+            media_stream_constraints={
+                "video": {
+                    "width": {"ideal": 1280, "min": 640},
+                    "height": {"ideal": 720, "min": 480},
+                    "frameRate": {"ideal": 30, "max": 30},
+                },
+                "audio": False,
+            },
+            video_receiver_size=1,
             async_processing=True,
             desired_playing_state=True if auto else None,
         )
+        if ctx.video_processor:
+            ctx.video_processor.mirror = mirror_kamera
     with tips_col:
         st.markdown("### Cara memakai")
         st.markdown(
