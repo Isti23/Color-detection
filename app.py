@@ -242,7 +242,7 @@ st.markdown(
 
     /* Dua tombol utama: ukuran dan warna SAMA */
     .st-key-btn_kamera button,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] {
         height: 4.5rem;
         min-height: 4.5rem;
         border: 0;
@@ -270,7 +270,7 @@ st.markdown(
         color: var(--btn-text);
     }
     /* Kotak unggah dibuat tampil sebagai tombol besar; klik langsung membuka pemilih file */
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] {
         position: relative;
         display: flex;
         width: min(100%, 30rem);
@@ -280,14 +280,14 @@ st.markdown(
         padding: 0;
         cursor: pointer;
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]::before {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]::before {
         content: "Unggah gambar";
         font: 700 1rem 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.02em;
         color: var(--btn-text);
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] button {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] button {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -295,8 +295,32 @@ st.markdown(
         opacity: 0;
         cursor: pointer;
     }
+    /* Tombol silang (hapus gambar): bulat putih di ujung kanan tombol unggah */
+    .st-key-up_wrap { position: relative; }
+    .st-key-hapus_file {
+        position: absolute;
+        top: 2.25rem;
+        right: max(.9rem, calc(50% - 15rem + .9rem));
+        transform: translateY(-50%);
+        width: auto !important;
+        z-index: 10;
+    }
+    .st-key-hapus_file button {
+        width: 2.2rem;
+        min-width: 2.2rem;
+        height: 2.2rem;
+        min-height: 2.2rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--btn);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    }
+    .st-key-hapus_file button p { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1; }
+    .st-key-hapus_file button:hover { background: #FFE3EF; color: var(--btn-hover); }
     .st-key-btn_kamera button:hover,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:hover {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:hover {
         transform: translateY(-3px);
         background: var(--btn-hover);
         box-shadow: 0 8px 20px rgba(240, 40, 127, .28);
@@ -304,10 +328,10 @@ st.markdown(
     }
     .st-key-btn_kamera button:hover p { color: var(--btn-text); }
     .st-key-btn_kamera button:active,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:active {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:active {
         transform: translateY(2px);
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:focus-within {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:focus-within {
         outline: 3px solid #2F5BFF;
         outline-offset: 3px;
     }
@@ -317,7 +341,7 @@ st.markdown(
     }
     @media (prefers-reduced-motion: reduce) {
         .st-key-btn_kamera button,
-        .st-key-up_file [data-testid="stFileUploaderDropzone"] { transition: none; }
+        [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] { transition: none; }
     }
 
     /* ---------- Area kerja ---------- */
@@ -628,8 +652,15 @@ class ColorProcessor(VideoProcessorBase):
 # ---------------------------------------------------------------------------
 st.session_state.setdefault("mode", None)
 st.session_state.setdefault("file_terakhir", None)
+st.session_state.setdefault("up_n", 0)  # ganti angka ini = uploader kosong lagi
 
 halaman = st.query_params.get("page", "beranda")
+
+
+def hapus_file():
+    st.session_state.up_n += 1  # key uploader baru -> file lama terhapus
+    st.session_state.file_terakhir = None
+    st.session_state.mode = None
 
 
 def pilih_kamera():
@@ -720,12 +751,15 @@ with st.container(key="landing-layout"):
                 """,
                 unsafe_allow_html=True,
             )
-            file = st.file_uploader(
-                "Unggah gambar",
-                type=["jpg", "jpeg", "png"],
-                key="up_file",
-                label_visibility="collapsed",
-            )
+            with st.container(key="up_wrap"):
+                file = st.file_uploader(
+                    "Unggah gambar",
+                    type=["jpg", "jpeg", "png"],
+                    key=f"up_file_{st.session_state.up_n}",
+                    label_visibility="collapsed",
+                )
+                if file is not None:
+                    st.button("✕", key="hapus_file", on_click=hapus_file, help="Hapus gambar")
             st.caption("JPG, JPEG, atau PNG. Ukuran maksimal 200 MB.")
             st.button(
                 "Buka Kamera",
