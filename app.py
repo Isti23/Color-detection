@@ -135,8 +135,8 @@ st.markdown(
     [data-testid="stSidebar"], [data-testid="collapsedControl"],
     [data-testid="stSidebarCollapsedControl"] { display: none; }
     .block-container, [data-testid="stMainBlockContainer"] {
-        max-width: 1240px;
-        padding: .4rem 2.4rem 3.2rem !important;
+        max-width: 1340px;
+        padding: .8rem 2.8rem 1.8rem !important;
     }
     h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; }
     h3 { font-size: 1.45rem !important; }
@@ -147,9 +147,9 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         gap: 1.5rem;
-        max-width: 1180px;
+        max-width: 1340px;
         margin: 0 auto;
-        padding: .8rem 2.4rem;
+        padding: .9rem 0;
         border-bottom: 1px solid rgba(255, 255, 255, .75);
     }
     .site-brand {
@@ -178,21 +178,21 @@ st.markdown(
     .site-nav a.active { background: var(--btn); color: #fff; }
     .site-nav a:hover { background: var(--btn); color: #fff; }
 
-    /* ---------- Informasi dan aksi utama ---------- */
+    /* ---------- Informasi dan aksi utama (dioptimalkan untuk layar 16:10 MacBook Pro M1 13") ---------- */
     .hero2 {
         container-type: inline-size;
         position: relative;          /* acuan posisi untuk ilustrasi orang */
         display: block;
-        min-height: 440px;
+        min-height: clamp(540px, calc(100vh - 185px), 660px);
         padding: 0;
         color: var(--ink);
     }
     /* Lebar blok teks mengikuti baris judul terpanjang; paragraf dikunci sama lebar */
-    .hero2 .h-text { width: fit-content; max-width: 100%; padding-top: 3rem; }
+    .hero2 .h-text { width: fit-content; max-width: 100%; padding-top: 3.8rem; }
     .hero2 h1 {
         margin: 0 !important;
         padding: 0;
-        font: 800 clamp(2.6rem, 8cqw, 4.5rem)/1 'Bricolage Grotesque', sans-serif;
+        font: 800 clamp(2.9rem, 7.6cqw, 4.6rem)/1.03 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.045em;
         color: var(--ink);
         white-space: nowrap;
@@ -201,30 +201,30 @@ st.markdown(
     .hero2 p {
         width: 0;
         min-width: 100%;
-        margin: 2.4rem 0 0;          /* jarak ke judul: makin besar makin turun */
-        font-size: .8rem;            /* ukuran paragraf */
-        line-height: 1.7;
+        margin: 1.8rem 0 0;          /* jarak ke judul: makin besar makin turun */
+        font-size: .92rem;           /* ukuran paragraf lebih proporsional di 1440x900 */
+        line-height: 1.75;
         color: #4F5F7B;
         text-align: justify;
         text-justify: inter-word;
     }
-    .pelangi { width: 5.2rem; height: 5px; margin-top: 1.35rem; border-radius: 99px; background: #2F5BFF; }
+    .pelangi { width: 5.8rem; height: 5px; margin-top: 1.5rem; border-radius: 99px; background: #2F5BFF; }
     /* Orang "duduk" di atas kotak "Tentang sistem ini" */
     .hero2 .h-art {
         position: absolute;
-        right: -2.5rem;             /* makin negatif, makin ke kanan */
-        bottom: -0.8rem;             /* makin negatif, makin turun */
-        width: min(340px, 40cqw);
+        right: -2.4rem;              /* makin negatif, makin ke kanan */
+        bottom: -0.9rem;             /* makin negatif, makin turun */
+        width: min(360px, 44cqw);
         z-index: 2;
     }
     .hero2 svg { display: block; width: 100%; height: auto; }
     .st-key-action-panel {
-        padding: 0;
+        padding: 4.2rem 0 0;
         border: 0;
         background: transparent;
         box-shadow: none;
     }
-    .action-heading { margin: 0 0 1.2rem; }
+    .action-heading { margin: 0 0 1.4rem; }
     .action-heading span {
         color: #5273AF;
         font-size: .72rem;
@@ -235,7 +235,7 @@ st.markdown(
     .action-heading h2 {
         margin: .35rem 0 .4rem;
         color: var(--ink);
-        font: 800 1.8rem/1.1 'Bricolage Grotesque', sans-serif;
+        font: 800 1.95rem/1.1 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.03em;
     }
     .action-heading p { margin: 0; color: #596986; line-height: 1.5; }
@@ -244,8 +244,8 @@ st.markdown(
     /* Dua tombol utama: ukuran dan warna SAMA */
     .st-key-btn_kamera button,
     [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] {
-        height: 4.5rem;
-        min-height: 4.5rem;
+        height: 4.9rem;
+        min-height: 4.9rem;
         border: 0;
         border-radius: 15px;
         background: var(--btn);
@@ -300,7 +300,7 @@ st.markdown(
     .st-key-up_wrap { position: relative; }
     .st-key-hapus_file {
         position: absolute;
-        top: 2.25rem;
+        top: 2.45rem;
         right: max(.9rem, calc(50% - 15rem + .9rem));
         transform: translateY(-50%);
         width: auto !important;
@@ -529,6 +529,8 @@ st.markdown(
     /* Layar sempit: orang kembali di bawah teks (tidak menimpa) */
     @media (max-width: 1100px) {
         .hero2 { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+        .hero2 .h-text { padding-top: 1.6rem; }
+        .st-key-action-panel { padding-top: 1.6rem; }
         .hero2 .h-art {
             position: static;
             align-self: center;
@@ -537,6 +539,7 @@ st.markdown(
         }
     }
     @media (max-width: 760px) {
+        .st-key-action-panel { padding-top: 0; }
         .site-header { flex-wrap: wrap; padding: .7rem 1rem; }
         .site-nav { gap: .2rem; }
         .site-nav a { padding: .5rem .7rem; font-size: .88rem; }
