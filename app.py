@@ -1,3 +1,4 @@
+import re
 import time
 from html import escape
 from collections import Counter, deque
@@ -472,6 +473,15 @@ st.markdown(
     .steps b { color: var(--ink); }
     .swatch-card { --muted: #4F5562; }
     [data-testid="stMetric"] { padding: .8rem 1rem; background: #FFF4EA; border-radius: 14px; }
+    /* Nilai metrik panjang (mis. "GrabCut + LAB") tidak dipotong "...", boleh turun baris */
+    [data-testid="stMetricValue"] { font-size: 1.55rem !important; line-height: 1.25 !important; }
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+    }
     .kelas-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -874,7 +884,10 @@ with st.expander("Tentang sistem ini"):
     else:
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Algoritma", meta.get("algoritma", "SVM"))
-        c2.metric("Ekstraksi fitur", meta.get("versi_pipeline", "-"))
+        vp = str(meta.get("versi_pipeline", "-"))
+        m = re.search(r"\((\d+)\s*fitur\)", vp)
+        ringkas = f"GrabCut + {m.group(1)} fitur" if (m and "GrabCut" in vp) else vp
+        c2.metric("Ekstraksi fitur", ringkas, help=vp)  # versi lengkap muncul saat ikon (?) dihover
         c3.metric("Urutan kanal", meta.get("urutan_kanal", "RGB"))
         akurasi = meta.get("akurasi_test")
         c4.metric("Accuracy (test set)", f"{akurasi:.1%}" if akurasi is not None else "-")
