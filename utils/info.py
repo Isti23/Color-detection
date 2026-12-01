@@ -26,26 +26,25 @@ def terjemah_kelas(nama):
 
 
 def _normalisasi(raw):
-    """Ubah format metadata.json (nama kunci Inggris) ke kunci yang dibaca app.py."""
+    """Ubah format metadata.json (kunci Inggris) ke kunci yang dibaca app.py."""
     m = dict(raw)
     ev = m.get("evaluation", {}) or {}
-    fe = m.get("feature_extraction", {}) or {}
+    inp = m.get("input_spec", {}) or {}
 
-    # Algoritma
-    tipe = str(m.get("model_type", "")).lower()
+    # Algoritma & arsitektur CNN
     if "algoritma" not in m:
-        m["algoritma"] = "SVM" if "support vector" in tipe else m.get("model_type", "-")
+        arch_disp = m.get("architecture_display") or m.get("architecture") or "CNN"
+        m["algoritma"] = f"CNN ({arch_disp})"
 
-    # Ekstraksi fitur (ditampilkan pada kartu kedua)
+    # Strategi pelatihan / ekstraksi fitur otomatis CNN
     if "versi_pipeline" not in m:
-        metode = fe.get("method")
-        k = fe.get("n_clusters")
-        m["versi_pipeline"] = f"{metode} k={k}" if metode and k else "-"
+        m["versi_pipeline"] = m.get("training_strategy", "Transfer Learning CNN")
 
-    # Urutan kanal warna
+    # Spesifikasi input citra
     if "urutan_kanal" not in m:
-        kanal = fe.get("channel_order")
-        m["urutan_kanal"] = "".join(kanal) if kanal else fe.get("color_space", "RGB")
+        sz = inp.get("image_size", 224)
+        cs = inp.get("color_space", "RGB")
+        m["urutan_kanal"] = f"{sz}×{sz} {cs}"
 
     # Metrik evaluasi
     m.setdefault("akurasi_test", ev.get("accuracy"))

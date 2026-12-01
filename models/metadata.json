@@ -1,11 +1,17 @@
 {
-    "model_name": "SVM Color Classifier",
-    "model_type": "Support Vector Machine (Calibrated RBF)",
-    "model_file": "svm_color_model.joblib",
-    "sklearn_version": "1.9.1",
-    "versi_pipeline": "GrabCut + LAB/HSV/RGB (74 fitur) + Lighting Aug",
-    "urutan_kanal": "RGB+HSV+LAB",
-    "roi_method": "GrabCut foreground (area_objek_otomatis) / kotak_tengah",
+    "model_name": "CNN Color Classifier (ResNet-18)",
+    "model_type": "Deep Learning Convolutional Neural Network (Transfer Learning)",
+    "framework": "PyTorch 2.14.1+cu130",
+    "architecture": "resnet18",
+    "architecture_display": "ResNet-18",
+    "algoritma": "CNN (ResNet-18)",
+    "training_strategy": "Transfer Learning 2-Tahap (Warm-up + Selective Top-Block Fine-Tuning)",
+    "versi_pipeline": "Transfer Learning CNN (2-Tahap Fine-Tuning)",
+    "urutan_kanal": "224\u00d7224 RGB",
+    "model_file": "cnn_color_model.pth",
+    "model_size_mb": 42.73,
+    "total_parameters": 11182155,
+    "roi_method": "GrabCut foreground (upload) / kotak_tengah 40% (kamera)",
     "classes": [
         "black",
         "blue",
@@ -19,188 +25,138 @@
         "white",
         "yellow"
     ],
-    "feature_extraction": {
-        "method": "K-Means LAB + Multi-Space Stats & Hue Histogram",
-        "n_clusters": 3,
-        "features_per_image": 74,
-        "color_space": "RGB+HSV+LAB",
-        "channel_order": [
-            "R",
-            "G",
-            "B",
-            "H(sin/cos)",
-            "S",
-            "V",
-            "L",
-            "a",
-            "b"
+    "input_spec": {
+        "image_size": 224,
+        "channels": 3,
+        "color_space": "RGB",
+        "normalization_mean": [
+            0.485,
+            0.456,
+            0.406
         ],
-        "max_pixels": 4000
+        "normalization_std": [
+            0.229,
+            0.224,
+            0.225
+        ]
     },
-    "training_refinements": {
-        "oof_noise_filter": {
-            "p_given_max": 0.05,
-            "p_pred_min": 0.8,
-            "dropped_train_samples": 10,
-            "dropped_details": [
-                {
-                    "filename": "105567244.jpg",
-                    "given_label": "pink",
-                    "oof_pred": "brown",
-                    "p_given": 0.0208,
-                    "p_oof": 0.818
-                },
-                {
-                    "filename": "105701922.jpg",
-                    "given_label": "purple",
-                    "oof_pred": "white",
-                    "p_given": 0.0202,
-                    "p_oof": 0.8794
-                },
-                {
-                    "filename": "105519715.jpg",
-                    "given_label": "grey",
-                    "oof_pred": "white",
-                    "p_given": 0.0176,
-                    "p_oof": 0.8038
-                },
-                {
-                    "filename": "105637286.jpg",
-                    "given_label": "yellow",
-                    "oof_pred": "brown",
-                    "p_given": 0.0023,
-                    "p_oof": 0.802
-                },
-                {
-                    "filename": "105569741.jpg",
-                    "given_label": "purple",
-                    "oof_pred": "brown",
-                    "p_given": 0.0001,
-                    "p_oof": 0.8014
-                },
-                {
-                    "filename": "Puma_20261110_150106.jpg",
-                    "given_label": "black",
-                    "oof_pred": "pink",
-                    "p_given": 0.0339,
-                    "p_oof": 0.8221
-                },
-                {
-                    "filename": "110014074.jpg",
-                    "given_label": "orange",
-                    "oof_pred": "brown",
-                    "p_given": 0.0012,
-                    "p_oof": 0.8487
-                },
-                {
-                    "filename": "105371683.jpg",
-                    "given_label": "green",
-                    "oof_pred": "brown",
-                    "p_given": 0.0022,
-                    "p_oof": 0.8293
-                },
-                {
-                    "filename": "105249464.jpg",
-                    "given_label": "green",
-                    "oof_pred": "yellow",
-                    "p_given": 0.0131,
-                    "p_oof": 0.8914
-                },
-                {
-                    "filename": "Puma_IMG-20261115-WA0013.jpg",
-                    "given_label": "black",
-                    "oof_pred": "green",
-                    "p_given": 0.0014,
-                    "p_oof": 0.8966
-                }
-            ]
+    "augmentation": {
+        "train_only": true,
+        "operations": [
+            "RandomResizedCrop(224, scale=(0.60, 1.0), ratio=(0.85, 1.18))",
+            "RandomHorizontalFlip(p=0.5)",
+            "RandomRotation(degrees=15, fill=255)",
+            "ColorJitter(brightness=0.12, contrast=0.12, saturation=0.0, hue=0.0)"
+        ],
+        "note": "Hue dan saturation tidak diubah agar makna label warna tetap terjaga."
+    },
+    "hyperparameters": {
+        "batch_size": 32,
+        "warmup_epochs": 2,
+        "finetune_epochs": 7,
+        "best_epoch": 8,
+        "optimizer": "AdamW",
+        "lr_warmup_head": 0.001,
+        "lr_finetune_backbone": 0.0002,
+        "lr_finetune_head": 0.0006,
+        "finetune_scope": "Selective Top-Block Fine-Tuning",
+        "scheduler": "CosineAnnealingLR",
+        "loss": "CrossEntropyLoss(label_smoothing=0.05)",
+        "dropout": 0.25,
+        "seed": 42
+    },
+    "comparison_validation": [
+        {
+            "architecture": "resnet18",
+            "display_name": "ResNet-18",
+            "total_parameters": 11182155,
+            "best_epoch": 8,
+            "accuracy": 0.8592,
+            "precision_macro": 0.8609,
+            "recall_macro": 0.8595,
+            "f1_macro": 0.8589,
+            "training_seconds": 204.6
         },
-        "lighting_augmentation_train_only": {
-            "gamma_dim": 1.12,
-            "gamma_bright": 0.9,
-            "total_fit_samples": 9513
+        {
+            "architecture": "mobilenet_v2",
+            "display_name": "MobileNetV2",
+            "total_parameters": 2237963,
+            "best_epoch": 7,
+            "accuracy": 0.8446,
+            "precision_macro": 0.8487,
+            "recall_macro": 0.8446,
+            "f1_macro": 0.8432,
+            "training_seconds": 537.8
         },
-        "calibration": "CalibratedClassifierCV(method='temperature', cv=StratifiedGroupKFold(5), ensemble=False)"
-    },
-    "scaler": "StandardScaler",
-    "best_parameters": {
-        "kernel": "rbf",
-        "C": 10,
-        "gamma": 0.005,
-        "class_weight": "balanced",
-        "random_state": 42
-    },
-    "cross_validation": {
-        "strategy": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)",
-        "f1_macro_mean": 0.8,
-        "f1_macro_std": 0.0226
-    },
+        {
+            "architecture": "efficientnet_b0",
+            "display_name": "EfficientNet-B0",
+            "total_parameters": 4021639,
+            "best_epoch": 6,
+            "accuracy": 0.8372,
+            "precision_macro": 0.8442,
+            "recall_macro": 0.8379,
+            "f1_macro": 0.8368,
+            "training_seconds": 218.1
+        }
+    ],
+    "inference_latency_ms": 3.21,
     "evaluation": {
+        "loss": 0.5235,
         "accuracy": 0.8284,
-        "precision_macro": 0.8338,
-        "recall_macro": 0.8283,
-        "f1_macro": 0.8287,
-        "f1_weighted": 0.8283,
-        "brown_precision": 0.8413,
-        "brown_recall": 0.8689,
-        "brown_f1": 0.8548,
-        "log_loss": 0.7771
-    },
-    "evaluation_camera_test": {
-        "accuracy": 0.7786,
-        "precision_macro": 0.7935,
-        "recall_macro": 0.7793,
-        "f1_macro": 0.7815,
-        "f1_weighted": 0.7807,
-        "brown_precision": 0.75,
-        "brown_recall": 0.7869,
-        "brown_f1": 0.768,
-        "log_loss": 0.8747
-    },
-    "evaluation_dim_test": {
-        "accuracy": 0.8211,
-        "precision_macro": 0.8294,
-        "recall_macro": 0.8206,
-        "f1_macro": 0.8204,
-        "f1_weighted": 0.8199,
-        "brown_precision": 0.7826,
-        "brown_recall": 0.8852,
-        "brown_f1": 0.8308,
-        "log_loss": 0.7921
-    },
-    "evaluation_bright_test": {
-        "accuracy": 0.8152,
-        "precision_macro": 0.8278,
-        "recall_macro": 0.8157,
-        "f1_macro": 0.8172,
-        "f1_weighted": 0.8167,
-        "brown_precision": 0.8793,
-        "brown_recall": 0.8361,
-        "brown_f1": 0.8571,
-        "log_loss": 0.7978
+        "precision_macro": 0.8307,
+        "recall_macro": 0.8285,
+        "f1_macro": 0.826,
+        "f1_weighted": 0.8257,
+        "log_loss": 0.5235
     },
     "evaluation_validation": {
-        "accuracy": 0.8138,
-        "precision_macro": 0.8182,
-        "recall_macro": 0.8139,
-        "f1_macro": 0.8143,
-        "f1_weighted": 0.814,
-        "brown_precision": 0.8197,
-        "brown_recall": 0.8065,
-        "brown_f1": 0.813,
-        "log_loss": 0.8041
+        "loss": 0.7287,
+        "accuracy": 0.8592,
+        "precision_macro": 0.8609,
+        "recall_macro": 0.8595,
+        "f1_macro": 0.8589,
+        "f1_weighted": 0.8584,
+        "log_loss": 0.4746
+    },
+    "evaluation_camera_test": {
+        "loss": 0.7815,
+        "accuracy": 0.7566,
+        "precision_macro": 0.7739,
+        "recall_macro": 0.7563,
+        "f1_macro": 0.7537,
+        "f1_weighted": 0.7535,
+        "log_loss": 0.7815
+    },
+    "evaluation_dim_test": {
+        "loss": 0.5934,
+        "accuracy": 0.8035,
+        "precision_macro": 0.8141,
+        "recall_macro": 0.8033,
+        "f1_macro": 0.8006,
+        "f1_weighted": 0.8,
+        "log_loss": 0.5934
+    },
+    "evaluation_bright_test": {
+        "loss": 0.5185,
+        "accuracy": 0.8314,
+        "precision_macro": 0.8323,
+        "recall_macro": 0.8319,
+        "f1_macro": 0.8299,
+        "f1_weighted": 0.8298,
+        "log_loss": 0.5185
     },
     "per_class_f1_test": {
-        "black": 0.803,
-        "blue": 0.8633,
-        "brown": 0.8548,
-        "green": 0.9138,
-        "grey": 0.7603,
-        "orange": 0.8182,
-        "pink": 0.75,
-        "purple": 0.8246,
-        "red": 0.8571,
-        "white": 0.7852,
-        "yellow": 0.885
+        "black": 0.8905,
+        "blue": 0.8382,
+        "brown": 0.8136,
+        "green": 0.8966,
+        "grey": 0.7434,
+        "orange": 0.7667,
+        "pink": 0.7931,
+        "purple": 0.7368,
+        "red": 0.8429,
+        "white": 0.8806,
+        "yellow": 0.8833
     }
 }

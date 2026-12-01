@@ -51,10 +51,10 @@ def teks_kontras(r, g, b):
 ANGGOTA = [
     (1, "Tengku Nurhafizhah", "Dataset dan EDA", "#F0287F",
      "Menyiapkan dataset 11 kelas warna, memeriksa kualitas data, dan membagi data latih, validasi, dan uji."),
-    (2, "Gadiza Nabila Ramadhan", "Pengolahan citra", "#14B8A6",
-     "Membuat preprocessing dan ekstraksi warna dominan dengan K-Means."),
-    (3, "Istiqomah", "Pemodelan SVM", "#F5A300",
-     "Melatih dan menyetel model SVM, lalu mengevaluasinya dengan accuracy, F1, dan confusion matrix."),
+    (2, "Gadiza Nabila Ramadhan", "Preprocessing & Augmentasi", "#14B8A6",
+     "Menyiapkan pipeline preprocessing citra RGB, normalisasi standar ImageNet, dan augmentasi ramah-warna untuk input CNN."),
+    (3, "Istiqomah", "Pemodelan Deep Learning CNN", "#F5A300",
+     "Membangun, membandingkan, dan melakukan fine-tuning arsitektur CNN Transfer Learning, lalu mengevaluasinya dengan accuracy, macro F1, dan confusion matrix."),
     (4, "Nashwa Isnainiah Sonsana", "Aplikasi web", "#2D6BCF",
      "Membangun tampilan Streamlit, fitur unggah dan kamera, serta menghubungkannya dengan model."),
 ]
@@ -98,7 +98,7 @@ ILUSTRASI = """
 """
 
 # ---------------------------------------------------------------------------
-# Gaya
+# Gaya (dioptimalkan untuk layar 16:10 MacBook 13")
 # ---------------------------------------------------------------------------
 st.markdown(
     """
@@ -134,8 +134,8 @@ st.markdown(
     [data-testid="stSidebar"], [data-testid="collapsedControl"],
     [data-testid="stSidebarCollapsedControl"] { display: none; }
     .block-container, [data-testid="stMainBlockContainer"] {
-        max-width: 1240px;
-        padding: .4rem 2.4rem 3.2rem !important;
+        max-width: 1340px;
+        padding: .8rem 2.8rem 1.8rem !important;
     }
     h1, h2, h3 { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; }
     h3 { font-size: 1.45rem !important; }
@@ -146,9 +146,9 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         gap: 1.5rem;
-        max-width: 1180px;
+        max-width: 1340px;
         margin: 0 auto;
-        padding: .8rem 2.4rem;
+        padding: .9rem 0;
         border-bottom: 1px solid rgba(255, 255, 255, .75);
     }
     .site-brand {
@@ -177,21 +177,21 @@ st.markdown(
     .site-nav a.active { background: var(--btn); color: #fff; }
     .site-nav a:hover { background: var(--btn); color: #fff; }
 
-    /* ---------- Informasi dan aksi utama ---------- */
+    /* ---------- Informasi dan aksi utama (dioptimalkan untuk layar 16:10 MacBook Pro M1 13") ---------- */
     .hero2 {
         container-type: inline-size;
         position: relative;          /* acuan posisi untuk ilustrasi orang */
         display: block;
-        min-height: 440px;
+        min-height: clamp(540px, calc(100vh - 185px), 660px);
         padding: 0;
         color: var(--ink);
     }
     /* Lebar blok teks mengikuti baris judul terpanjang; paragraf dikunci sama lebar */
-    .hero2 .h-text { width: fit-content; max-width: 100%; padding-top: 3rem; }
+    .hero2 .h-text { width: fit-content; max-width: 100%; padding-top: 3.8rem; }
     .hero2 h1 {
         margin: 0 !important;
         padding: 0;
-        font: 800 clamp(2.6rem, 8cqw, 4.5rem)/1 'Bricolage Grotesque', sans-serif;
+        font: 800 clamp(2.9rem, 7.6cqw, 4.6rem)/1.03 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.045em;
         color: var(--ink);
         white-space: nowrap;
@@ -200,30 +200,30 @@ st.markdown(
     .hero2 p {
         width: 0;
         min-width: 100%;
-        margin: 2.4rem 0 0;          /* jarak ke judul: makin besar makin turun */
-        font-size: .8rem;            /* ukuran paragraf */
-        line-height: 1.7;
+        margin: 1.8rem 0 0;          /* jarak ke judul: makin besar makin turun */
+        font-size: .92rem;           /* ukuran paragraf lebih proporsional di 1440x900 */
+        line-height: 1.75;
         color: #4F5F7B;
         text-align: justify;
         text-justify: inter-word;
     }
-    .pelangi { width: 5.2rem; height: 5px; margin-top: 1.35rem; border-radius: 99px; background: #2F5BFF; }
+    .pelangi { width: 5.8rem; height: 5px; margin-top: 1.5rem; border-radius: 99px; background: #2F5BFF; }
     /* Orang "duduk" di atas kotak "Tentang sistem ini" */
     .hero2 .h-art {
         position: absolute;
-        right: -2.5rem;             /* makin negatif, makin ke kanan */
-        bottom: -0.8rem;             /* makin negatif, makin turun */
-        width: min(340px, 40cqw);
+        right: -2.4rem;              /* makin negatif, makin ke kanan */
+        bottom: -0.9rem;             /* makin negatif, makin turun */
+        width: min(360px, 44cqw);
         z-index: 2;
     }
     .hero2 svg { display: block; width: 100%; height: auto; }
     .st-key-action-panel {
-        padding: 0;
+        padding: 4.2rem 0 0;
         border: 0;
         background: transparent;
         box-shadow: none;
     }
-    .action-heading { margin: 0 0 1.2rem; }
+    .action-heading { margin: 0 0 1.4rem; }
     .action-heading span {
         color: #5273AF;
         font-size: .72rem;
@@ -234,7 +234,7 @@ st.markdown(
     .action-heading h2 {
         margin: .35rem 0 .4rem;
         color: var(--ink);
-        font: 800 1.8rem/1.1 'Bricolage Grotesque', sans-serif;
+        font: 800 1.95rem/1.1 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.03em;
     }
     .action-heading p { margin: 0; color: #596986; line-height: 1.5; }
@@ -242,9 +242,9 @@ st.markdown(
 
     /* Dua tombol utama: ukuran dan warna SAMA */
     .st-key-btn_kamera button,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] {
-        height: 4.5rem;
-        min-height: 4.5rem;
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] {
+        height: 4.9rem;
+        min-height: 4.9rem;
         border: 0;
         border-radius: 15px;
         background: var(--btn);
@@ -270,7 +270,7 @@ st.markdown(
         color: var(--btn-text);
     }
     /* Kotak unggah dibuat tampil sebagai tombol besar; klik langsung membuka pemilih file */
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] {
         position: relative;
         display: flex;
         width: min(100%, 30rem);
@@ -280,14 +280,14 @@ st.markdown(
         padding: 0;
         cursor: pointer;
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]::before {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]::before {
         content: "Unggah gambar";
         font: 700 1rem 'Bricolage Grotesque', sans-serif;
         letter-spacing: -.02em;
         color: var(--btn-text);
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"] button {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] button {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -295,8 +295,32 @@ st.markdown(
         opacity: 0;
         cursor: pointer;
     }
+    /* Tombol silang (hapus gambar): bulat putih di ujung kanan tombol unggah */
+    .st-key-up_wrap { position: relative; }
+    .st-key-hapus_file {
+        position: absolute;
+        top: 2.45rem;
+        right: max(.9rem, calc(50% - 15rem + .9rem));
+        transform: translateY(-50%);
+        width: auto !important;
+        z-index: 10;
+    }
+    .st-key-hapus_file button {
+        width: 2.2rem;
+        min-width: 2.2rem;
+        height: 2.2rem;
+        min-height: 2.2rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--btn);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    }
+    .st-key-hapus_file button p { margin: 0; font-size: 1.05rem; font-weight: 800; line-height: 1; }
+    .st-key-hapus_file button:hover { background: #FFE3EF; color: var(--btn-hover); }
     .st-key-btn_kamera button:hover,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:hover {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:hover {
         transform: translateY(-3px);
         background: var(--btn-hover);
         box-shadow: 0 8px 20px rgba(240, 40, 127, .28);
@@ -304,10 +328,10 @@ st.markdown(
     }
     .st-key-btn_kamera button:hover p { color: var(--btn-text); }
     .st-key-btn_kamera button:active,
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:active {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:active {
         transform: translateY(2px);
     }
-    .st-key-up_file [data-testid="stFileUploaderDropzone"]:focus-within {
+    [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"]:focus-within {
         outline: 3px solid #2F5BFF;
         outline-offset: 3px;
     }
@@ -317,7 +341,7 @@ st.markdown(
     }
     @media (prefers-reduced-motion: reduce) {
         .st-key-btn_kamera button,
-        .st-key-up_file [data-testid="stFileUploaderDropzone"] { transition: none; }
+        [class*="st-key-up_file"] [data-testid="stFileUploaderDropzone"] { transition: none; }
     }
 
     /* ---------- Area kerja ---------- */
@@ -448,6 +472,15 @@ st.markdown(
     .steps b { color: var(--ink); }
     .swatch-card { --muted: #4F5562; }
     [data-testid="stMetric"] { padding: .8rem 1rem; background: #FFF4EA; border-radius: 14px; }
+    /* Nilai metrik panjang tidak dipotong "...", boleh turun baris */
+    [data-testid="stMetricValue"] { font-size: 1.55rem !important; line-height: 1.25 !important; }
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+    }
     .kelas-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -495,6 +528,8 @@ st.markdown(
     /* Layar sempit: orang kembali di bawah teks (tidak menimpa) */
     @media (max-width: 1100px) {
         .hero2 { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+        .hero2 .h-text { padding-top: 1.6rem; }
+        .st-key-action-panel { padding-top: 1.6rem; }
         .hero2 .h-art {
             position: static;
             align-self: center;
@@ -503,6 +538,7 @@ st.markdown(
         }
     }
     @media (max-width: 760px) {
+        .st-key-action-panel { padding-top: 0; }
         .site-header { flex-wrap: wrap; padding: .7rem 1rem; }
         .site-nav { gap: .2rem; }
         .site-nav a { padding: .5rem .7rem; font-size: .88rem; }
@@ -602,7 +638,7 @@ class ColorProcessor(VideoProcessorBase):
             self.last_time = now
             area = img_bgr[y1:y2, x1:x2]
             area_rgb = cv2.cvtColor(area, cv2.COLOR_BGR2RGB)
-            area_rgb = cv2.resize(area_rgb, (160, 120), interpolation=cv2.INTER_AREA)
+            area_rgb = cv2.resize(area_rgb, (224, 224), interpolation=cv2.INTER_AREA)
             self.result = self._stabilkan(predict_color(area_rgb))
 
         # Redupkan ringan area di luar kotak (alpha=0.68 agar tetap jernih & tidak suram)
@@ -628,8 +664,15 @@ class ColorProcessor(VideoProcessorBase):
 # ---------------------------------------------------------------------------
 st.session_state.setdefault("mode", None)
 st.session_state.setdefault("file_terakhir", None)
+st.session_state.setdefault("up_n", 0)  # ganti angka ini = uploader kosong lagi
 
 halaman = st.query_params.get("page", "beranda")
+
+
+def hapus_file():
+    st.session_state.up_n += 1  # key uploader baru -> file lama terhapus
+    st.session_state.file_terakhir = None
+    st.session_state.mode = None
 
 
 def pilih_kamera():
@@ -666,9 +709,10 @@ if halaman == "tentang":
           cahaya redup bisa kesulitan memastikan warna sebuah benda. Kami ingin membuat alat
           sederhana yang menyebutkan nama warna dengan kata-kata, cukup lewat foto atau kamera.</p>
           <p>Aplikasi ini kami kerjakan sebagai proyek mata kuliah Data Mining di Universitas Riau.
-          Lewat proyek ini kami mempelajari alur lengkap sistem machine learning: menyiapkan
-          dataset, mengekstraksi warna dominan dengan K-Means, melatih model klasifikasi SVM,
-          lalu membangun aplikasinya dengan Streamlit.</p>
+          Lewat proyek ini kami mempelajari alur lengkap sistem deep learning: menyiapkan
+          dataset citra, melakukan preprocessing dan augmentasi ramah-warna, melatih model
+          Convolutional Neural Network (CNN) dengan Transfer Learning, lalu membangun
+          aplikasinya dengan Streamlit.</p>
 
           <div class="about-goals">
             <div class="about-goal"><b>Mudah dipakai</b>
@@ -720,12 +764,15 @@ with st.container(key="landing-layout"):
                 """,
                 unsafe_allow_html=True,
             )
-            file = st.file_uploader(
-                "Unggah gambar",
-                type=["jpg", "jpeg", "png"],
-                key="up_file",
-                label_visibility="collapsed",
-            )
+            with st.container(key="up_wrap"):
+                file = st.file_uploader(
+                    "Unggah gambar",
+                    type=["jpg", "jpeg", "png"],
+                    key=f"up_file_{st.session_state.up_n}",
+                    label_visibility="collapsed",
+                )
+                if file is not None:
+                    st.button("✕", key="hapus_file", on_click=hapus_file, help="Hapus gambar")
             st.caption("JPG, JPEG, atau PNG. Ukuran maksimal 200 MB.")
             st.button(
                 "Buka Kamera",
@@ -756,9 +803,9 @@ if mode == "upload" and file is not None:
         st.error("File rusak atau tidak bisa dibaca. Coba unggah ulang atau pakai file lain.")
         st.stop()
 
-    with st.spinner("Menganalisis objek..."):
-        piksel, mask = area_objek_otomatis(arr)
-        hasil = predict_color(piksel)
+    with st.spinner("Menganalisis objek dengan CNN..."):
+        objek_rgb, mask = area_objek_otomatis(arr)
+        hasil = predict_color(objek_rgb, mask=mask, orig_rgb=arr)
 
     preview = arr.copy()
     kontur, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL,
@@ -839,9 +886,11 @@ with st.expander("Tentang sistem ini"):
         )
     else:
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Algoritma", meta.get("algoritma", "SVM"))
-        c2.metric("Ekstraksi fitur", meta.get("versi_pipeline", "-"))
-        c3.metric("Urutan kanal", meta.get("urutan_kanal", "RGB"))
+        c1.metric("Algoritma", meta.get("algoritma", "CNN"))
+        vp = str(meta.get("versi_pipeline", "Transfer Learning CNN"))
+        ringkas = "Transfer Learning" if "Transfer Learning" in vp else vp
+        c2.metric("Strategi Pelatihan", ringkas, help=vp)  # versi lengkap muncul saat ikon (?) dihover
+        c3.metric("Input Citra", meta.get("urutan_kanal", "224×224 RGB"))
         akurasi = meta.get("akurasi_test")
         c4.metric("Accuracy (test set)", f"{akurasi:.1%}" if akurasi is not None else "-")
         kelas = meta.get("kelas", [])
@@ -861,8 +910,8 @@ with st.expander("Tentang sistem ini"):
               <ul>
                 <li><b>Ambil gambar.</b> Unggah foto atau arahkan kamera ke benda.</li>
                 <li><b>Pilih area benda.</b> Sistem memisahkan benda dari latarnya, atau memakai kotak di tengah layar saat kamera.</li>
-                <li><b>Cari warna dominan.</b> K-Means mengelompokkan piksel menjadi 3 warna utama, diurutkan dari yang paling dominan.</li>
-                <li><b>Tebak warna.</b> Model SVM memetakan warna-warna itu ke salah satu dari 11 kelas warna, berdasarkan pola yang dipelajari dari data latih.</li>
+                <li><b>Preprocessing citra.</b> Citra benda diubah ukurannya menjadi 224×224 piksel RGB dan dinormalisasi sesuai standar jaringan saraf konvolusional.</li>
+                <li><b>Klasifikasi CNN.</b> Model Deep Learning CNN (Transfer Learning) mengekstraksi fitur visual warna secara otomatis untuk memetakan benda ke 1 dari 11 kelas warna.</li>
               </ul>
             </div>
             """,

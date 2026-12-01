@@ -1,0 +1,491 @@
+{
+  "device": "mps",
+  "torch_version": "2.15.0",
+  "seed": 42,
+  "best_architecture": "efficientnet_b0",
+  "architectures_compared": [
+    {
+      "architecture": "efficientnet_b0",
+      "display_name": "EfficientNet-B0",
+      "total_parameters": 4021639,
+      "best_epoch": 9,
+      "epochs_ran": 9,
+      "training_seconds": 511.0,
+      "val_metrics": {
+        "loss": 0.7506,
+        "accuracy": 0.8446,
+        "precision_macro": 0.8506,
+        "recall_macro": 0.8443,
+        "f1_macro": 0.844,
+        "f1_weighted": 0.8441,
+        "log_loss": 0.5187
+      },
+      "history": {
+        "epoch": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "stage": [
+          "warmup",
+          "warmup",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune"
+        ],
+        "train_loss": [
+          1.6933,
+          1.2013,
+          0.9667,
+          0.767,
+          0.672,
+          0.6221,
+          0.5717,
+          0.5373,
+          0.5239
+        ],
+        "train_acc": [
+          0.5137,
+          0.6737,
+          0.74,
+          0.8148,
+          0.8573,
+          0.8799,
+          0.9032,
+          0.9176,
+          0.9224
+        ],
+        "val_loss": [
+          1.3234,
+          1.1479,
+          0.8676,
+          0.8116,
+          0.8188,
+          0.7859,
+          0.7429,
+          0.7581,
+          0.7506
+        ],
+        "val_acc": [
+          0.6979,
+          0.7126,
+          0.7845,
+          0.8094,
+          0.805,
+          0.8299,
+          0.8358,
+          0.827,
+          0.8446
+        ],
+        "val_f1_macro": [
+          0.6902,
+          0.7032,
+          0.7838,
+          0.8089,
+          0.8048,
+          0.8299,
+          0.836,
+          0.8259,
+          0.844
+        ]
+      }
+    },
+    {
+      "architecture": "mobilenet_v2",
+      "display_name": "MobileNetV2",
+      "total_parameters": 2237963,
+      "best_epoch": 4,
+      "epochs_ran": 7,
+      "training_seconds": 243.3,
+      "val_metrics": {
+        "loss": 0.8196,
+        "accuracy": 0.8314,
+        "precision_macro": 0.8361,
+        "recall_macro": 0.8305,
+        "f1_macro": 0.8287,
+        "f1_weighted": 0.8289,
+        "log_loss": 0.5876
+      },
+      "history": {
+        "epoch": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "stage": [
+          "warmup",
+          "warmup",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune"
+        ],
+        "train_loss": [
+          1.7816,
+          1.2487,
+          0.9547,
+          0.8003,
+          0.7118,
+          0.6521,
+          0.618
+        ],
+        "train_acc": [
+          0.5039,
+          0.6834,
+          0.7551,
+          0.8114,
+          0.8419,
+          0.8658,
+          0.8856
+        ],
+        "val_loss": [
+          1.4538,
+          1.2795,
+          0.8727,
+          0.8196,
+          0.801,
+          0.7857,
+          0.8102
+        ],
+        "val_acc": [
+          0.654,
+          0.6672,
+          0.7962,
+          0.8314,
+          0.8182,
+          0.8196,
+          0.8152
+        ],
+        "val_f1_macro": [
+          0.6414,
+          0.6608,
+          0.7928,
+          0.8287,
+          0.8174,
+          0.819,
+          0.8129
+        ]
+      }
+    },
+    {
+      "architecture": "resnet18",
+      "display_name": "ResNet-18",
+      "total_parameters": 11182155,
+      "best_epoch": 6,
+      "epochs_ran": 9,
+      "training_seconds": 327.8,
+      "val_metrics": {
+        "loss": 0.8198,
+        "accuracy": 0.8284,
+        "precision_macro": 0.838,
+        "recall_macro": 0.8276,
+        "f1_macro": 0.8287,
+        "f1_weighted": 0.8286,
+        "log_loss": 0.5721
+      },
+      "history": {
+        "epoch": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "stage": [
+          "warmup",
+          "warmup",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune",
+          "finetune"
+        ],
+        "train_loss": [
+          1.8589,
+          1.297,
+          1.0584,
+          0.8359,
+          0.7319,
+          0.6118,
+          0.5521,
+          0.4876,
+          0.448
+        ],
+        "train_acc": [
+          0.398,
+          0.6306,
+          0.7224,
+          0.8035,
+          0.8466,
+          0.8884,
+          0.9132,
+          0.9374,
+          0.9626
+        ],
+        "val_loss": [
+          1.4491,
+          1.1932,
+          1.0097,
+          0.9604,
+          0.8158,
+          0.8198,
+          0.8104,
+          0.8094,
+          0.7948
+        ],
+        "val_acc": [
+          0.5938,
+          0.6906,
+          0.7625,
+          0.7918,
+          0.8152,
+          0.8284,
+          0.8152,
+          0.8196,
+          0.824
+        ],
+        "val_f1_macro": [
+          0.5915,
+          0.6921,
+          0.765,
+          0.7866,
+          0.8158,
+          0.8287,
+          0.814,
+          0.8165,
+          0.8217
+        ]
+      }
+    }
+  ],
+  "test_evaluation": {
+    "standard": {
+      "loss": 0.4987,
+      "accuracy": 0.8358,
+      "precision_macro": 0.8431,
+      "recall_macro": 0.8352,
+      "f1_macro": 0.8343,
+      "f1_weighted": 0.8341,
+      "log_loss": 0.4987
+    },
+    "camera_crop": {
+      "loss": 0.7491,
+      "accuracy": 0.7757,
+      "precision_macro": 0.7933,
+      "recall_macro": 0.7741,
+      "f1_macro": 0.7773,
+      "f1_weighted": 0.7769,
+      "log_loss": 0.7491
+    },
+    "dim_lighting": {
+      "loss": 0.5551,
+      "accuracy": 0.8167,
+      "precision_macro": 0.8342,
+      "recall_macro": 0.8158,
+      "f1_macro": 0.8162,
+      "f1_weighted": 0.8157,
+      "log_loss": 0.5551
+    },
+    "bright_lighting": {
+      "loss": 0.4892,
+      "accuracy": 0.8343,
+      "precision_macro": 0.8403,
+      "recall_macro": 0.834,
+      "f1_macro": 0.834,
+      "f1_weighted": 0.8336,
+      "log_loss": 0.4892
+    },
+    "per_class_f1": {
+      "black": 0.8414,
+      "blue": 0.8889,
+      "brown": 0.8615,
+      "green": 0.8829,
+      "grey": 0.708,
+      "orange": 0.7692,
+      "pink": 0.8182,
+      "purple": 0.8073,
+      "red": 0.8358,
+      "white": 0.8906,
+      "yellow": 0.8739
+    },
+    "confusion_matrix": [
+      [
+        61,
+        0,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        60,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        56,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        2,
+        49,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        3
+      ],
+      [
+        11,
+        3,
+        1,
+        1,
+        40,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        3,
+        0,
+        0,
+        50,
+        2,
+        0,
+        6,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        45,
+        1,
+        5,
+        1,
+        0
+      ],
+      [
+        0,
+        6,
+        1,
+        0,
+        6,
+        0,
+        2,
+        44,
+        3,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        0,
+        1,
+        3,
+        0,
+        0,
+        56,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        1,
+        57,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2,
+        52
+      ]
+    ],
+    "classes": [
+      "black",
+      "blue",
+      "brown",
+      "green",
+      "grey",
+      "orange",
+      "pink",
+      "purple",
+      "red",
+      "white",
+      "yellow"
+    ]
+  }
+}
